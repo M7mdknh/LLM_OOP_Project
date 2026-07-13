@@ -1,0 +1,73 @@
+Q1: What is the difference between a class and an object?
+
+A1: A class is just the blueprint or the code template (like our LanguageModel class script). An object is the actual instance created from it living in memory with its own data (like gpt_model).
+_______________________________________________________________________________________________________
+
+Q2: Why did we use LanguageModel as an abstract class?
+
+A2: Because a "generic" model doesn't exist in reality—it has to be a specific type like GPT or Llama. It acts as a base contract that forces every child model to implement its own generate_response() while sharing common tools like validation.
+_______________________________________________________________________________________________________
+
+Q3: What is the purpose of super()?
+
+A3: It lets a child class trigger the parent class's constructor. Instead of rewriting code to set up model_name or provider inside GPTModel and LlamaModel, we just pass them up to LanguageModel to handle it.
+_______________________________________________________________________________________________________
+
+Q4: What is the difference between inheritance and composition?
+
+A4: Inheritance is an "is-a" relationship (e.g., GPTModel is a LanguageModel). Composition is a "has-a" relationship where one class owns another and controls its lifecycle (e.g., LanguageModel has a Tokenizer).
+_______________________________________________________________________________________________________
+
+Q5: What is the difference between composition and aggregation?
+
+A5: Lifecycles. With composition, if the parent dies, the child dies too (destroy the model, the internal Tokenizer goes away). With aggregation, the child can live independently (if you delete the model, the external PricingPlan stays completely fine in memory).
+_______________________________________________________________________________________________________
+
+Q6: Where does polymorphism appear in the project?
+
+A6: It happens when we call generate_response() inside the ModelManager. The manager doesn't know or care if it's holding a GPT, Llama, or Embedding model; it just calls the exact same method name, and each model responds differently based on its own code.
+_______________________________________________________________________________________________________
+
+Q7: What is the difference between a class attribute and an instance attribute?
+
+A7: A class attribute is shared globally by all instances (like total_models counting how many models exist). An instance attribute belongs purely to one specific object (like self.api_key which changes per model).
+_______________________________________________________________________________________________________
+
+Q8: Why did we use @property?
+
+A8: It lets us turn a method into an attribute lookalike so we can run validation logic behind the scenes. We used it to make sure nobody corrupts the model by setting the temperature below 0 or above 2.
+_______________________________________________________________________________________________________
+
+Q9: When should we use a static method?
+
+A9: When you want to pack a helper utility function inside a class namespace, but that function doesn't need to read or change anything about the class or its instances (self or cls).
+_______________________________________________________________________________________________________
+
+Q10: When should we use a class method?
+
+A10: When the method needs to access or modify class-level data (using cls), or when you want to build an alternative constructor to instantiate objects differently.
+_______________________________________________________________________________________________________
+
+Q11: Why did we override generate_response()?
+
+A11: Because the underlying execution is totally different for each type. GPT needs to talk to a cloud API, Llama needs to look at local file paths, and the Embedding model needs to return an array of numbers instead of a text string.
+_______________________________________________________________________________________________________
+
+Q12: What is the purpose of str and repr?
+
+A12: __str__ is for end users—it returns a clean, pretty name when you print the object ("gpt-4o by OpenAI"). __repr__ is for developers and debugging—it prints a technical, explicit code view of the object.
+_______________________________________________________________________________________________________
+
+Q13: Why did we create a custom exception?
+
+A13: So our error handling is crystal clear. Throwing a generic ValueError doesn't tell a developer much, but throwing InvalidPromptError explains exactly what went wrong so we can catch it cleanly with a try-except block.
+_______________________________________________________________________________________________________
+
+Q14: What problem does ModelManager solve?
+
+A14: It keeps everything organized. Instead of keeping track of 10 loose model variables across your app, the manager acts as a central inventory desk where you can easily register, look up, and dynamically route requests to the right model.
+_______________________________________________________________________________________________________
+
+Q15: How could this project be connected to a real API later?
+
+A15: You'd just go into the child classes and swap out our simulated strings inside generate_response() with live code. For GPT, you'd install the official openai SDK and return the actual text or vectors coming back from their web servers.
